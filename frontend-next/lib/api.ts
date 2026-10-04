@@ -1,10 +1,19 @@
 import axios from "axios";
 import { emitUnauthorized } from "./auth-events";
 
-const RAW_API_URL =
-  (typeof process !== "undefined" && process.env.NEXT_PUBLIC_API_URL?.trim()) ||
-  "https://fullstack-e-commerce-beta.vercel.app";
-const API_URL = RAW_API_URL.replace(/\/+$/, "");
+const LIVE_API_URL = "https://fullstack-e-commerce-beta.vercel.app";
+
+function resolveApiUrl(): string {
+  const fromEnv =
+    typeof process !== "undefined" ? process.env.NEXT_PUBLIC_API_URL?.trim() : undefined;
+  const raw = fromEnv || LIVE_API_URL;
+  if (/localhost:3003/i.test(raw)) {
+    return LIVE_API_URL;
+  }
+  return raw.replace(/\/+$/, "");
+}
+
+const API_URL = resolveApiUrl();
 
 const client = axios.create({
   baseURL: API_URL,
