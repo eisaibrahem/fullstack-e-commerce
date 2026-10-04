@@ -24,7 +24,8 @@
     "test:debug": "vitest --inspect-brk --no-file-parallelism",
     "test:e2e": "vitest run --config ./vitest.config.e2e.ts",
     "verify:cloudinary": "node scripts/verify-cloudinary.mjs",
-    "verify:vercel-env": "node scripts/verify-vercel-env.mjs"
+    "verify:vercel-env": "node scripts/verify-vercel-env.mjs",
+    "sync:vercel-env": "node scripts/sync-vercel-env.mjs"
   },
   "dependencies": {
     "@nestjs/common": "^12.0.1",

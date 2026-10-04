@@ -49,6 +49,16 @@ This app uses `"type": "module"`. `@nestjs/throttler` is not loaded in `AppModul
 - **Connect Git:** `eisaibrahem/fullstack-e-commerce`, production branch `main`.
 - After env changes: **Redeploy** production (Build uses `npm ci` + `npm run build` from [`vercel.json`](vercel.json)).
 
+### Sync env from local `.env` (CLI)
+
+After `npx vercel login` and `npx vercel link` in this directory:
+
+```bash
+npm run verify:vercel-env
+npm run sync:vercel-env
+npx vercel --prod
+```
+
 ## Frontend
 
 Set `NEXT_PUBLIC_API_URL` on the Next.js Vercel project to this API URL (e.g. `https://fullstack-e-commerce-beta.vercel.app`).
