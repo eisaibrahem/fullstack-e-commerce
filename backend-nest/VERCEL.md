@@ -21,7 +21,7 @@ Set in **Vercel → Project → Settings → Environment Variables** for Product
 | `CLOUDINARY_API_SECRET` | Matching API secret |
 | `CLOUDINARY_UPLOAD_PRESET` | Unsigned upload preset name (e.g. `gr15asho`) — required for **uploads** when the API key lacks signed **create** permission |
 
-**Boot vs uploads:** Only `DATABASE_URL` and `JWT_SECRET` are required for the API to start (`GET /`, `/products`, auth). Cloudinary variables are required for image upload routes; run `npm run verify:vercel-env` locally to audit all vars before deploy.
+**Boot vs uploads:** Only `DATABASE_URL` and `JWT_SECRET` are required for the API to start (`GET /`, `/products`, auth). **Image uploads** (`POST /users/profile/image`, product images) require all four `CLOUDINARY_*` variables including **`CLOUDINARY_UPLOAD_PRESET`** (unsigned preset, e.g. `gr15asho`). Without the preset, uploads return **503**; Cloudinary permission issues return **403** (not 502). Run `npm run verify:cloudinary` locally before deploy.
 
 After changing env vars, redeploy the project.
 

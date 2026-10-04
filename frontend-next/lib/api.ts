@@ -111,7 +111,9 @@ client.interceptors.response.use(
       }
     }
 
-    const message = error.response?.data?.message || error.message || "Request failed";
+    const raw = error.response?.data?.message;
+    const message =
+      (Array.isArray(raw) ? raw.join(", ") : raw) || error.message || "Request failed";
     return Promise.reject(new Error(message));
   }
 );
