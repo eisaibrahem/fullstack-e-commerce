@@ -19,7 +19,9 @@ Set in **Vercel → Project → Settings → Environment Variables** for Product
 | `CLOUDINARY_CLOUD_NAME` | Cloudinary product environment cloud name |
 | `CLOUDINARY_API_KEY` | API key with **Upload assets (create)** permission |
 | `CLOUDINARY_API_SECRET` | Matching API secret |
-| `CLOUDINARY_UPLOAD_PRESET` | Unsigned upload preset name (e.g. `gr15asho`) — required for uploads when the API key lacks signed **create** permission |
+| `CLOUDINARY_UPLOAD_PRESET` | Unsigned upload preset name (e.g. `gr15asho`) — required for **uploads** when the API key lacks signed **create** permission |
+
+**Boot vs uploads:** Only `DATABASE_URL` and `JWT_SECRET` are required for the API to start (`GET /`, `/products`, auth). Cloudinary variables are required for image upload routes; run `npm run verify:vercel-env` locally to audit all vars before deploy.
 
 After changing env vars, redeploy the project.
 
@@ -38,6 +40,14 @@ Prisma `binaryTargets` includes `rhel-openssl-3.0.x` for the Vercel function run
 ## ESM on Vercel
 
 This app uses `"type": "module"`. `@nestjs/throttler` is not loaded in `AppModule` because its CommonJS build triggers `ERR_REQUIRE_ESM` on Vercel’s Node runtime. Rate limiting can be reintroduced via a Vercel-compatible approach or at the edge (Firewall) if needed.
+
+**Swagger:** On Vercel (`VERCEL=1`), `/docs` is off by default so `swagger-ui-express` (CommonJS) is not loaded at bootstrap. Local dev: Swagger stays on. To enable on Vercel, set `ENABLE_SWAGGER=true` (only if you accept possible ESM/CJS issues).
+
+## Project settings (Vercel dashboard)
+
+- **Root Directory:** `backend-nest` (monorepo — not the repo root).
+- **Connect Git:** `eisaibrahem/fullstack-e-commerce`, production branch `main`.
+- After env changes: **Redeploy** production (Build uses `npm ci` + `npm run build` from [`vercel.json`](vercel.json)).
 
 ## Frontend
 

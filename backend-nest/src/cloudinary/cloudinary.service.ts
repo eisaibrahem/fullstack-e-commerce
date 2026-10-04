@@ -3,6 +3,7 @@ import {
   Injectable,
   InternalServerErrorException,
   Logger,
+  ServiceUnavailableException,
 } from '@nestjs/common';
 import { v2 as cloudinary } from 'cloudinary';
 
@@ -20,24 +21,38 @@ function cloudinaryUploadErrorMessage(raw: string | undefined): string {
 @Injectable()
 export class CloudinaryService {
   private readonly logger = new Logger(CloudinaryService.name);
+  private configured = false;
 
   constructor() {
+    this.tryConfigure();
+  }
+
+  private tryConfigure(): void {
     const { CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, CLOUDINARY_API_SECRET } = process.env;
-
-    if (!CLOUDINARY_CLOUD_NAME || !CLOUDINARY_API_KEY || !CLOUDINARY_API_SECRET) {
-      throw new Error(
-        'Missing Cloudinary credentials. Set CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY and CLOUDINARY_API_SECRET.',
-      );
+    if (!CLOUDINARY_CLOUD_NAME?.trim() || !CLOUDINARY_API_KEY?.trim() || !CLOUDINARY_API_SECRET?.trim()) {
+      return;
     }
-
     cloudinary.config({
       cloud_name: CLOUDINARY_CLOUD_NAME,
       api_key: CLOUDINARY_API_KEY,
       api_secret: CLOUDINARY_API_SECRET,
     });
+    this.configured = true;
+  }
+
+  private ensureConfigured(): void {
+    if (!this.configured) {
+      this.tryConfigure();
+    }
+    if (!this.configured) {
+      throw new ServiceUnavailableException(
+        'Cloudinary is not configured. Set CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, CLOUDINARY_API_SECRET, and CLOUDINARY_UPLOAD_PRESET on the server.',
+      );
+    }
   }
 
   async uploadImage(file: { buffer?: Buffer }, folder: string) {
+    this.ensureConfigured();
     if (!file?.buffer?.length) {
       throw new InternalServerErrorException(
         'Upload failed: file buffer is empty. Ensure Multer uses memoryStorage.',
@@ -78,6 +93,7 @@ export class CloudinaryService {
   }
 
   async deleteImage(publicId: string) {
+    this.ensureConfigured();
     return new Promise<void>((resolve, reject) => {
       cloudinary.uploader.destroy(publicId, (error) => {
         if (error) {
