@@ -17,8 +17,8 @@ interface CartItemCardProps {
 
 export function CartItemCard({ item, busy, onDecrement, onIncrement, onRemove }: CartItemCardProps) {
   return (
-    <Card className="shadow-md border-0 hover:shadow-lg transition-shadow">
-      <CardContent className="p-4 flex items-center gap-4">
+    <Card className="shadow-md border-0 hover:shadow-lg transition-all duration-300">
+      <CardContent className="p-4 flex flex-col sm:flex-row sm:items-center gap-4">
         <ProductImage
           src={item.product.image}
           alt={item.product.name}
@@ -28,7 +28,7 @@ export function CartItemCard({ item, busy, onDecrement, onIncrement, onRemove }:
           <h3 className="font-semibold text-lg">{item.product.name}</h3>
           <p className="text-sm text-zinc-500">${Number(item.product.price).toFixed(2)} each</p>
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center justify-between sm:justify-end gap-3 w-full sm:w-auto">
           <div className="flex items-center gap-2">
             <Button variant="outline" size="sm" disabled={busy} onClick={onDecrement}>
               {busy ? <Spinner className="w-3 h-3" /> : <Minus className="w-3 h-3" />}

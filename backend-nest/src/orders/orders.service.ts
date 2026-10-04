@@ -2,6 +2,14 @@ import { BadRequestException, ForbiddenException, Injectable, NotFoundException 
 import { PrismaService } from '../prisma/prisma.service.js';
 import { parsePagination, buildMeta } from '../common/pagination.js';
 
+const orderItemsInclude = {
+  items: {
+    include: {
+      product: { select: { id: true, name: true, image: true } },
+    },
+  },
+} as const;
+
 @Injectable()
 export class OrdersService {
   constructor(private readonly prisma: PrismaService) {}
@@ -42,7 +50,7 @@ export class OrdersService {
             })),
           },
         },
-        include: { items: true },
+        include: orderItemsInclude,
       });
 
       for (const item of cart.items) {
@@ -70,7 +78,7 @@ export class OrdersService {
     const [items, total] = await this.prisma.$transaction([
       this.prisma.order.findMany({
         where,
-        include: { items: true },
+        include: orderItemsInclude,
         orderBy: { createdAt: 'desc' },
         skip,
         take,
@@ -84,7 +92,7 @@ export class OrdersService {
   async findOne(userId: number, id: number) {
     const order = await this.prisma.order.findUnique({
       where: { id },
-      include: { items: true },
+      include: orderItemsInclude,
     });
 
     if (!order) {

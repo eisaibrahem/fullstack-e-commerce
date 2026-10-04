@@ -23,10 +23,12 @@ export function LoginForm({ loading, error, onSubmit }: LoginFormProps) {
   };
 
   return (
-    <div className="flex items-center justify-center min-h-[60vh]">
-      <Card className="w-full max-w-md">
-        <CardHeader>
-          <CardTitle>Login</CardTitle>
+    <div className="flex items-center justify-center min-h-[60vh] py-8">
+      <Card className="w-full max-w-md border-0 shadow-xl">
+        <CardHeader className="space-y-1">
+          <CardTitle className="text-2xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
+            Login
+          </CardTitle>
           <CardDescription>Enter your credentials to access your account</CardDescription>
         </CardHeader>
         <CardContent>
@@ -54,7 +56,11 @@ export function LoginForm({ loading, error, onSubmit }: LoginFormProps) {
                 required
               />
             </div>
-            <Button type="submit" className="w-full" disabled={loading}>
+            <Button
+              type="submit"
+              className="w-full bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white border-0 shadow-md"
+              disabled={loading}
+            >
               {loading ? (
                 <span className="flex items-center gap-2">
                   <Spinner className="w-4 h-4" />

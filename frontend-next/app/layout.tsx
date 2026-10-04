@@ -22,10 +22,10 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
-      <body className="min-h-full flex flex-col">
+      <body className="min-h-full flex flex-col bg-zinc-50 text-zinc-900 dark:bg-zinc-950 dark:text-zinc-50">
         <Providers>
           <Navbar />
-          <main className="flex-1 container mx-auto px-4 py-8">{children}</main>
+          <main className="flex-1 container mx-auto px-4 py-8 sm:py-10 max-w-6xl">{children}</main>
         </Providers>
       </body>
     </html>

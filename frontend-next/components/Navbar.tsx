@@ -15,14 +15,38 @@ interface NavLinksProps {
   user: { email?: string; role?: string } | null;
   cartCount: number;
   variant: "desktop" | "mobile";
+  pathname: string;
   onNavigate?: () => void;
 }
 
-function NavLinks({ isAuthenticated, user, cartCount, variant, onNavigate }: NavLinksProps) {
-  const linkClass =
+function navIsActive(pathname: string, href: string): boolean {
+  if (href === "/products") {
+    return pathname === "/products" || pathname.startsWith("/products/");
+  }
+  return pathname === href || pathname.startsWith(`${href}/`);
+}
+
+function NavLinks({ isAuthenticated, user, cartCount, variant, pathname, onNavigate }: NavLinksProps) {
+  const linkBase =
     variant === "desktop"
-      ? "text-sm text-zinc-600 hover:text-zinc-900 dark:text-zinc-300 dark:hover:text-zinc-50 flex items-center gap-1.5"
-      : "flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-sm font-medium text-zinc-700 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800";
+      ? "text-sm flex items-center gap-1.5 transition-colors"
+      : "flex items-center gap-2.5 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors";
+
+  const linkClass = (href: string) => {
+    const active = navIsActive(pathname, href);
+    if (variant === "desktop") {
+      return `${linkBase} ${
+        active
+          ? "text-blue-600 font-semibold dark:text-blue-400"
+          : "text-zinc-600 hover:text-zinc-900 dark:text-zinc-300 dark:hover:text-zinc-50"
+      }`;
+    }
+    return `${linkBase} ${
+      active
+        ? "bg-blue-50 text-blue-700 dark:bg-blue-950/40 dark:text-blue-300"
+        : "text-zinc-700 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800"
+    }`;
+  };
 
   const cartBadge = (
     <span className="relative">
@@ -37,28 +61,28 @@ function NavLinks({ isAuthenticated, user, cartCount, variant, onNavigate }: Nav
 
   return (
     <>
-      <Link href="/products" onClick={onNavigate} className={linkClass}>
+      <Link href="/products" onClick={onNavigate} className={linkClass("/products")}>
         <Package className="w-4 h-4" />
         Products
       </Link>
       {isAuthenticated && (
         <>
-          <Link href="/cart" onClick={onNavigate} className={linkClass}>
+          <Link href="/cart" onClick={onNavigate} className={linkClass("/cart")}>
             {cartBadge}
             Cart
           </Link>
-          <Link href="/orders" onClick={onNavigate} className={linkClass}>
+          <Link href="/orders" onClick={onNavigate} className={linkClass("/orders")}>
             <ClipboardList className="w-4 h-4" />
             My Orders
           </Link>
-          <Link href="/profile" onClick={onNavigate} className={linkClass}>
+          <Link href="/profile" onClick={onNavigate} className={linkClass("/profile")}>
             <User className="w-4 h-4" />
             Profile
           </Link>
         </>
       )}
       {user?.role === "ADMIN" && (
-        <Link href="/admin/products" onClick={onNavigate} className={linkClass}>
+        <Link href="/admin/products" onClick={onNavigate} className={linkClass("/admin/products")}>
           <Shield className="w-4 h-4" />
           Admin
         </Link>
@@ -98,10 +122,13 @@ export function Navbar() {
   const closeMenu = () => setMenuOpen(false);
 
   return (
-    <nav className="sticky top-0 z-40 border-b bg-white dark:bg-zinc-900">
-      <div className="container mx-auto px-4 h-14 flex items-center justify-between gap-3">
+    <nav className="sticky top-0 z-40 border-b border-zinc-200/80 bg-white/80 backdrop-blur-md dark:bg-zinc-900/80 dark:border-zinc-800">
+      <div className="container mx-auto px-4 h-14 flex items-center justify-between gap-3 max-w-6xl">
         <div className="flex items-center gap-6 min-w-0">
-          <Link href="/products" className="font-bold text-lg shrink-0">
+          <Link
+            href="/products"
+            className="font-bold text-lg shrink-0 bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent"
+          >
             E-Shop
           </Link>
           <div className="hidden md:flex items-center gap-5">
@@ -110,6 +137,7 @@ export function Navbar() {
               user={user}
               cartCount={cartCount}
               variant="desktop"
+              pathname={pathname}
             />
           </div>
         </div>
@@ -164,6 +192,7 @@ export function Navbar() {
               user={user}
               cartCount={cartCount}
               variant="mobile"
+              pathname={pathname}
               onNavigate={closeMenu}
             />
           </div>

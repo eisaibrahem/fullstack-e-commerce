@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import { ShoppingCart } from "lucide-react";
 import { Spinner } from "@/components/Spinner";
 import { CartItemCard } from "./_components/CartItemCard";
+import { PageHeading } from "@/components/PageHeading";
 import { OrderSummary } from "./_components/OrderSummary";
 
 export default function CartPage() {
@@ -71,9 +72,7 @@ export default function CartPage() {
 
   return (
     <div>
-      <h1 className="text-3xl font-bold mb-8 bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
-        Shopping Cart
-      </h1>
+      <PageHeading>Shopping Cart</PageHeading>
 
       {status === "rejected" && error && (
         <div className="p-3 text-sm text-red-600 bg-red-50 rounded-md mb-4">{error}</div>
@@ -90,29 +89,48 @@ export default function CartPage() {
           <p className="text-zinc-500">Your cart is empty.</p>
         </div>
       ) : (
-        <div className="space-y-4">
-          {items.map((item) => (
-            <CartItemCard
-              key={item.productId}
-              item={item}
-              busy={isBusy(item.productId)}
-              onDecrement={() => {
-                if (item.quantity <= 1) {
-                  runItemAction(item.productId, () => dispatch(removeFromCart(item.productId)).unwrap());
-                } else {
-                  runItemAction(item.productId, () => dispatch(updateCartItem({ productId: item.productId, quantity: item.quantity - 1 })).unwrap());
+        <div className="grid lg:grid-cols-3 gap-8 items-start">
+          <div className="lg:col-span-2 space-y-4">
+            {items.map((item) => (
+              <CartItemCard
+                key={item.productId}
+                item={item}
+                busy={isBusy(item.productId)}
+                onDecrement={() => {
+                  if (item.quantity <= 1) {
+                    runItemAction(item.productId, () =>
+                      dispatch(removeFromCart(item.productId)).unwrap(),
+                    );
+                  } else {
+                    runItemAction(item.productId, () =>
+                      dispatch(
+                        updateCartItem({ productId: item.productId, quantity: item.quantity - 1 }),
+                      ).unwrap(),
+                    );
+                  }
+                }}
+                onIncrement={() =>
+                  runItemAction(item.productId, () =>
+                    dispatch(
+                      updateCartItem({ productId: item.productId, quantity: item.quantity + 1 }),
+                    ).unwrap(),
+                  )
                 }
-              }}
-              onIncrement={() => runItemAction(item.productId, () => dispatch(updateCartItem({ productId: item.productId, quantity: item.quantity + 1 })).unwrap())}
-              onRemove={() => runItemAction(item.productId, () => dispatch(removeFromCart(item.productId)).unwrap())}
+                onRemove={() =>
+                  runItemAction(item.productId, () =>
+                    dispatch(removeFromCart(item.productId)).unwrap(),
+                  )
+                }
+              />
+            ))}
+          </div>
+          <div className="lg:col-span-1 lg:sticky lg:top-20">
+            <OrderSummary
+              total={total}
+              placing={orderStatus === "loading"}
+              onPlaceOrder={handlePlaceOrder}
             />
-          ))}
-
-          <OrderSummary
-            total={total}
-            placing={orderStatus === "loading"}
-            onPlaceOrder={handlePlaceOrder}
-          />
+          </div>
         </div>
       )}
     </div>

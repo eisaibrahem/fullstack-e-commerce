@@ -6,6 +6,7 @@ import { fetchOrders } from "@/store/ordersSlice";
 import { useRouter } from "next/navigation";
 import { Spinner } from "@/components/Spinner";
 import { ListPagination } from "@/components/ListPagination";
+import { PageHeading } from "@/components/PageHeading";
 import { OrderCard } from "./_components/OrderCard";
 
 export default function OrdersPage() {
@@ -39,12 +40,12 @@ export default function OrdersPage() {
 
   return (
     <div>
-      <h1 className="text-2xl font-bold mb-6">My Orders</h1>
+      <PageHeading>My Orders</PageHeading>
 
       {orders.length === 0 ? (
-        <p className="text-zinc-500">No orders yet.</p>
+        <p className="text-zinc-500 text-center py-12">No orders yet.</p>
       ) : (
-        <div className={`space-y-4 ${status === "loading" ? "opacity-60" : ""}`}>
+        <div className={`space-y-5 ${status === "loading" ? "opacity-60" : ""}`}>
           {orders.map((order) => (
             <OrderCard key={order.id} order={order} />
           ))}

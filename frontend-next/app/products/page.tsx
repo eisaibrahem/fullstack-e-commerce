@@ -8,6 +8,7 @@ import { Spinner } from "@/components/Spinner";
 import { ProductCard } from "./_components/ProductCard";
 import { ProductFilters, defaultProductFilters } from "@/components/ProductFilters";
 import type { ProductFiltersValue } from "@/components/ProductFilters";
+import { PageHeading } from "@/components/PageHeading";
 import { ListPagination } from "@/components/ListPagination";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
 
@@ -61,9 +62,7 @@ export default function ProductsPage() {
 
   return (
     <div>
-      <h1 className="text-3xl font-bold mb-8 bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
-        Products
-      </h1>
+      <PageHeading>Products</PageHeading>
       <ProductFilters value={filters} onChange={handleFiltersChange} />
 
       {products.length === 0 ? (
